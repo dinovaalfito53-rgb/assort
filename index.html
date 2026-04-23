@@ -1,0 +1,207 @@
+<!--
+  ============================================================
+  ASSO — Ruang.Trading Dashboard
+  Manifesto: "Precision is the only way."
+  ============================================================
+-->
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ruang.Trading — ASSO Dashboard</title>
+    <meta
+      name="description"
+      content="Cyberpunk trading dashboard by ASSO. Real-time XAUUSD, Nasdaq, BTC + precision lot size engine."
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Background grid + scanlines -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-scan" aria-hidden="true"></div>
+
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="logo-mark">A</div>
+        <div class="brand-text">
+          <h1>RUANG<span class="accent">.TRADING</span></h1>
+          <p class="tagline">ASSO // Precision is the only way.</p>
+        </div>
+      </div>
+
+      <div class="status">
+        <span id="clock" class="clock">--:--:--</span>
+        <span class="dot" id="net-dot"></span>
+        <span id="net-status" class="net-status">CONNECTING</span>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <!-- MARKET TICKERS -->
+      <section class="grid tickers" aria-label="Market data">
+        <article class="card glass ticker" data-symbol="XAUUSD">
+          <div class="ticker-head">
+            <span class="sym">XAU/USD</span>
+            <span class="badge">GOLD</span>
+          </div>
+          <div class="price" data-field="price">—</div>
+          <div class="meta">
+            <span data-field="change" class="change">—</span>
+            <span class="src">src: gold-api</span>
+          </div>
+        </article>
+
+        <article class="card glass ticker" data-symbol="NDX">
+          <div class="ticker-head">
+            <span class="sym">NASDAQ 100</span>
+            <span class="badge">INDEX</span>
+          </div>
+          <div class="price" data-field="price">—</div>
+          <div class="meta">
+            <span data-field="change" class="change">—</span>
+            <span class="src">src: stooq</span>
+          </div>
+        </article>
+
+        <article class="card glass ticker" data-symbol="BTCUSDT">
+          <div class="ticker-head">
+            <span class="sym">BTC/USDT</span>
+            <span class="badge">CRYPTO</span>
+          </div>
+          <div class="price" data-field="price">—</div>
+          <div class="meta">
+            <span data-field="change" class="change">—</span>
+            <span class="src">src: binance</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- LOT SIZE ENGINE -->
+      <section class="grid two-col">
+        <article class="card glass calc">
+          <header class="card-head">
+            <h2>LOT SIZE ENGINE</h2>
+            <span class="sub">balance × risk% ÷ (sl × pip value)</span>
+          </header>
+
+          <form id="calc-form" class="calc-form" autocomplete="off">
+            <div class="row">
+              <label>
+                <span>Balance (USD)</span>
+                <input
+                  type="number"
+                  id="balance"
+                  min="0"
+                  step="0.01"
+                  placeholder="10000"
+                  required
+                />
+              </label>
+              <label>
+                <span>Risk %</span>
+                <input
+                  type="number"
+                  id="risk"
+                  min="0.01"
+                  max="100"
+                  step="0.01"
+                  value="1"
+                  required
+                />
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                <span>Stop Loss (pips)</span>
+                <input
+                  type="number"
+                  id="sl"
+                  min="1"
+                  step="1"
+                  placeholder="20"
+                  required
+                />
+              </label>
+              <label>
+                <span>Instrument</span>
+                <select id="instrument">
+                  <option value="forex">Forex Major (USD quote)</option>
+                  <option value="xauusd">XAU/USD (Gold)</option>
+                  <option value="indices">Indices (NDX, US30)</option>
+                  <option value="crypto">Crypto (BTC/USDT)</option>
+                </select>
+              </label>
+            </div>
+
+            <button type="submit" class="btn-neon">CALCULATE</button>
+          </form>
+
+          <div class="result" id="result">
+            <div class="result-row">
+              <span>Risk Amount</span>
+              <strong id="r-risk">$0.00</strong>
+            </div>
+            <div class="result-row primary">
+              <span>Lot Size</span>
+              <strong id="r-lot" class="glow">0.00</strong>
+            </div>
+            <div class="result-row">
+              <span>Units</span>
+              <strong id="r-units">0</strong>
+            </div>
+            <p class="hint" id="r-hint">Configured for: Forex Major</p>
+          </div>
+        </article>
+
+        <!-- SETTINGS -->
+        <article class="card glass settings">
+          <header class="card-head">
+            <h2>PERSISTENT SETTINGS</h2>
+            <span class="sub">localStorage · no backend</span>
+          </header>
+
+          <form id="settings-form" class="calc-form">
+            <label>
+              <span>Default Balance (USD)</span>
+              <input
+                type="number"
+                id="default-balance"
+                min="0"
+                step="0.01"
+                placeholder="10000"
+              />
+            </label>
+            <label>
+              <span>Default Risk %</span>
+              <input
+                type="number"
+                id="default-risk"
+                min="0.01"
+                max="100"
+                step="0.01"
+                value="1"
+              />
+            </label>
+            <button type="submit" class="btn-neon outline">SAVE</button>
+          </form>
+
+          <div id="save-toast" class="toast" role="status" aria-live="polite"></div>
+
+          <ul class="info">
+            <li>✶ Auto-load on refresh</li>
+            <li>✶ Stored locally, never sent to server</li>
+            <li>✶ Clear via browser site data</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer glass">
+      <p>Engineering Excellence oleh Alfito (Founder ASSO).</p>
+    </footer>
+
+    <script src="./script.js" defer></script>
+  </body>
+</html>
